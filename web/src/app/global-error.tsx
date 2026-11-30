@@ -1,78 +1,40 @@
 "use client";
 
 import { useEffect } from "react";
+import { ErrorScreen } from "@/components/ui/ErrorScreen";
 import { reportBrowserError } from "@/lib/reportBrowserError";
 import { reloadOnChunkError } from "@/lib/reloadOnChunkError";
+import { fontVariables } from "./fonts";
+import "./globals.css";
 
 /**
  * The last resort: an error in the root layout itself.
  *
- * This replaces the whole document, so it has to supply its own html and body
- * and cannot use the site's components — the layout that loads the fonts and
- * the stylesheet is the thing that just failed. Everything here is inline and
- * self-contained on purpose.
+ * This replaces the whole document, so it supplies its own html and body, and
+ * imports the stylesheet and fonts itself — the root layout that normally
+ * provides them is the thing that just failed. With them it shows the same
+ * ErrorScreen as every other error page. It has no header or footer and should
+ * not try to: those live in the layouts this screen exists to stand in for.
  *
- * It should be rare enough that plain and legible beats designed.
+ * Until Nov 2026 this was inline-styled system text, on the theory that the
+ * stylesheet might be unavailable too. In practice the faults that land here
+ * are scripts — the status-bar code in the root layout was one — and the
+ * stylesheet is already loaded, so the plain page only ever looked like a
+ * different website. Should the CSS genuinely fail, the markup still reads
+ * top to bottom as heading, sentence and two working buttons.
  */
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
     if (reloadOnChunkError(error)) return;
     reportBrowserError(error);
   }, [error]);
 
   return (
-    <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#F4F1EA",
-          color: "#231769",
-          fontFamily:
-            "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-          padding: "2rem",
-          textAlign: "center",
-        }}
-      >
-        <div style={{ maxWidth: "34rem" }}>
-          <h1 style={{ fontSize: "1.75rem", lineHeight: 1.2, margin: "0 0 1rem" }}>
-            Something went wrong
-          </h1>
-          <p style={{ fontSize: "1rem", lineHeight: 1.6, color: "#383D42", margin: "0 0 1.75rem" }}>
-            The fault is ours, and we have been told about it. Reloading usually
-            fixes it.
-          </p>
-          <button
-            type="button"
-            onClick={reset}
-            style={{
-              font: "inherit",
-              fontWeight: 600,
-              padding: "0.75rem 1.5rem",
-              borderRadius: "999px",
-              border: "1px solid #DFE2E6",
-              background: "#FFFFFF",
-              color: "#231769",
-              cursor: "pointer",
-            }}
-          >
-            Reload the page
-          </button>
-          {error.digest && (
-            <p style={{ marginTop: "2rem", fontSize: "0.875rem", color: "#676D73" }}>
-              Reference {error.digest}
-            </p>
-          )}
-        </div>
+    <html lang="en" className={fontVariables}>
+      <body className="antialiased bg-beige-30">
+        <main className="min-h-screen flex items-center justify-center">
+          <ErrorScreen kind="error" digest={error.digest} className="pt-20 pb-20 md:pt-20 md:pb-20" />
+        </main>
       </body>
     </html>
   );

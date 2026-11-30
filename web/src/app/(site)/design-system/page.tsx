@@ -43,6 +43,7 @@ import { InquiryForm } from "@/components/forms/InquiryForm";
 import { MembershipForm } from "@/components/forms/MembershipForm";
 import { DirectorySubmitForm } from "@/components/forms/DirectorySubmitForm";
 import { FormAlert, FieldError, FormSuccess } from "@/components/ui/FormFeedback";
+import { ErrorScreen } from "@/components/ui/ErrorScreen";
 import { PressMention } from "@/components/ui/PressMention";
 import { BentoPhoto } from "@/components/ui/BentoPhoto";
 import {
@@ -179,6 +180,7 @@ const navigationItems = [
       { id: "feedback-alert", label: "Form Alert" },
       { id: "feedback-fielderror", label: "Field Error" },
       { id: "feedback-success", label: "Form Success" },
+      { id: "feedback-errorscreen", label: "Error Screen" },
     ],
   },
   {
@@ -2875,6 +2877,10 @@ const contentComponents: Record<string, React.ReactNode> = {
               <FormAlert message="We couldn't save your application just now. Your answers are still here, so please try again in a few minutes." />
             </div>
             <div>
+              <span className="text-xs text-purple-30 mb-2 block">error — the request never came back (useFormSubmit)</span>
+              <FormAlert message="We couldn’t reach UXHI just now. Check your connection and try again — your answers are still here." />
+            </div>
+            <div>
               <span className="text-xs text-purple-30 mb-2 block">info</span>
               <FormAlert message="Your session has been restored." variant="info" />
             </div>
@@ -3033,6 +3039,50 @@ const contentComponents: Record<string, React.ReactNode> = {
   ),
 
   // Interactive
+  "feedback-errorscreen": (
+    <ContentSection
+      title="Error Screen"
+      description="The one screen for every way a page can fail, on both domains: the 404, the community site's error page, the conference's, and the full-page fallback (global-error). Same illustration, wording and buttons everywhere. Form errors are not this: they stay inside the form as Form Alert and Field Error."
+      componentPath="components/ui/ErrorScreen.tsx"
+    >
+      <div className="space-y-8">
+        <div>
+          <h4 className="text-sm font-semibold text-gray-100 uppercase tracking-wide mb-4">kind=&quot;error&quot;</h4>
+          <div className="rounded-2xl overflow-hidden border border-gray-30">
+            <ErrorScreen kind="error" digest="1234567890" className="pt-12 pb-12 md:pt-16 md:pb-16" />
+          </div>
+        </div>
+        <div>
+          <h4 className="text-sm font-semibold text-gray-100 uppercase tracking-wide mb-4">kind=&quot;notFound&quot;</h4>
+          <div className="rounded-2xl overflow-hidden border border-gray-30">
+            <ErrorScreen kind="notFound" className="pt-12 pb-12 md:pt-16 md:pb-16" />
+          </div>
+        </div>
+        <div>
+          <h4 className="text-sm font-semibold text-gray-100 uppercase tracking-wide mb-4">Specifications</h4>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="p-4 bg-beige-30 rounded-xl space-y-3">
+              <p className="text-sm font-semibold text-gray-120">Props</p>
+              <div className="text-sm text-gray-110 space-y-1">
+                <p><span className="font-mono text-xs bg-gray-20 px-1 rounded">kind</span> — &quot;error&quot; (Reload the page + Back to home) | &quot;notFound&quot; (Back to home + Members, Events, Resources pills)</p>
+                <p><span className="font-mono text-xs bg-gray-20 px-1 rounded">digest</span> — string (optional), shown as &quot;Reference …&quot;; ties the screen to its Slack alert</p>
+                <p><span className="font-mono text-xs bg-gray-20 px-1 rounded">className</span> — optional overrides (spacing, min-height)</p>
+              </div>
+            </div>
+            <div className="p-4 bg-beige-30 rounded-xl space-y-3">
+              <p className="text-sm font-semibold text-gray-120">Behavior</p>
+              <div className="text-sm text-gray-110 space-y-1">
+                <p>Illustration: <span className="font-mono text-xs bg-gray-20 px-1 rounded">icon-error.svg</span>, &ldquo;Oh, no!&rdquo; outlined in Dela Gothic One</p>
+                <p>Reload is a full <span className="font-mono text-xs bg-gray-20 px-1 rounded">location.reload()</span>, not Next&rsquo;s reset</p>
+                <p>Sets <span className="font-mono text-xs bg-gray-20 px-1 rounded">font-body</span> itself, so it stays the community design inside the conference</p>
+                <p>No header: the 404 and site layout supply one; global-error cannot</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ContentSection>
+  ),
   "interactive-accordion": (
     <ContentSection
       title="FAQ Accordion"

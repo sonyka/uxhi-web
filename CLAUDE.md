@@ -146,6 +146,10 @@ only thing that carries across. So:
   year keeps tracking the parent palette. This is enforced by ESLint for `app/(conference)/**`.
 - Type sizes belong to named roles in the year's `theme.ts`, and a role owns a full
   *responsive ramp* — never flatten one to a single value.
+- **One exception: the error screen.** Each year's `error.tsx` renders the community
+  `ErrorScreen`, not a year-styled page — decided Nov 2026 so every failure, on either
+  domain, looks like one site and says one thing. A new year's `error.tsx` should do the
+  same rather than restyle it.
 
 Full audit, principles and history: [docs/CONFERENCE-DESIGN-SYSTEM.md](docs/CONFERENCE-DESIGN-SYSTEM.md).
 
@@ -193,6 +197,7 @@ Full audit, principles and history: [docs/CONFERENCE-DESIGN-SYSTEM.md](docs/CONF
 | `FormAlert` | `components/ui/FormFeedback.tsx` | Error/info banner for forms (error or info variant) |
 | `FieldError` | `components/ui/FormFeedback.tsx` | Field-level validation message (yellow text below inputs) |
 | `FormSuccess` | `components/ui/FormFeedback.tsx` | Post-submission success card (icon, title, message, optional `action` under the message) |
+| `ErrorScreen` | `components/ui/ErrorScreen.tsx` | The one screen for every page failure on both domains — 404, site and conference error pages, global-error (`kind="error"` or `"notFound"`) |
 | `TextSlideUp` | `components/ui/TextSlideUp.tsx` | Text slide-up hover animation (used in Navbar, PrimaryCTA) |
 
 ### Data Fetching

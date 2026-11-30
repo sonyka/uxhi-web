@@ -1,25 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { MEMBER_COUNT_PLUS } from "@/lib/stats";
-import { Dela_Gothic_One, Nunito } from "next/font/google";
 import { SanityLive } from "@/sanity/lib/live";
 import { ThemeColorSync } from "@/components/layout/ThemeColorSync";
 import { MotionPreferences } from "@/components/ui/motion/MotionPreferences";
 import { VisualEditing } from "next-sanity/visual-editing";
 import { draftMode } from "next/headers";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const delaGothic = Dela_Gothic_One({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-dela-gothic",
-  display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  variable: "--font-nunito",
-  display: "swap",
-});
 
 /**
  * The address the site's own URLs resolve against.
@@ -124,7 +111,7 @@ export default async function RootLayout({
   const liveEnabled = process.env.NODE_ENV === "development" || draftModeEnabled;
 
   return (
-    <html lang="en" className={`${delaGothic.variable} ${nunito.variable}`}>
+    <html lang="en" className={fontVariables}>
       <body className="antialiased">
         <MotionPreferences>{children}</MotionPreferences>
         <ThemeColorSync />
