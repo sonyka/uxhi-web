@@ -1,8 +1,8 @@
 "use client";
 import { SpamGuard } from "./SpamGuard";
-import { keepAnswers } from "@/lib/keepAnswers";
+import { useFormSubmit } from "@/lib/useFormSubmit";
 
-import { useActionState, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { submitMembership, type MembershipState } from "@/lib/actions/membership";
 import { INTEREST_OPTIONS, HEAR_ABOUT_OPTIONS } from "@/lib/validations";
 import { EXPERIENCE_LEVEL_OPTIONS } from "@/components/directory/constants";
@@ -27,10 +27,7 @@ import {
  * leaving or refreshing at step 2 never loses it.
  */
 export function MembershipForm() {
-  const [state, formAction, isPending] = useActionState<MembershipState, FormData>(
-    submitMembership,
-    null,
-  );
+  const { state, formAction, onSubmit, isPending } = useFormSubmit<MembershipState>(submitMembership);
   const [profileStep, setProfileStep] = useState<"open" | "done" | "skipped">("open");
   const finishProfile = useCallback(() => setProfileStep("done"), []);
   const skipProfile = useCallback(() => setProfileStep("skipped"), []);
@@ -111,7 +108,7 @@ export function MembershipForm() {
   }
 
   return (
-    <form action={formAction} onSubmit={keepAnswers(formAction)} className="space-y-6 text-left">
+    <form action={formAction} onSubmit={onSubmit} className="space-y-6 text-left">
       <SpamGuard />
 
       {state?.message && !state.success && (

@@ -1,8 +1,8 @@
 "use client";
 import { SpamGuard } from "./SpamGuard";
-import { keepAnswers } from "@/lib/keepAnswers";
+import { useFormSubmit } from "@/lib/useFormSubmit";
 
-import { Suspense, useEffect, useState, useActionState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitDirectoryEntry, type DirectorySubmitState } from "@/lib/actions/directory-submit";
 import type { MembershipPrefill } from "@/lib/actions/membership";
@@ -45,10 +45,7 @@ interface DirectorySubmitFormProps {
 function DirectorySubmitFormInner({ prefill, onSkip, onSuccess }: DirectorySubmitFormProps) {
   const searchParams = useSearchParams();
   const fromUrl = (key: string) => searchParams.get(key) || undefined;
-  const [state, formAction, isPending] = useActionState<DirectorySubmitState, FormData>(
-    submitDirectoryEntry,
-    null,
-  );
+  const { state, formAction, onSubmit, isPending } = useFormSubmit<DirectorySubmitState>(submitDirectoryEntry);
   const [selectedIsland, setSelectedIsland] = useState("");
 
   useEffect(() => {
@@ -63,7 +60,7 @@ function DirectorySubmitFormInner({ prefill, onSkip, onSuccess }: DirectorySubmi
   }
 
   return (
-    <form action={formAction} onSubmit={keepAnswers(formAction)} className="space-y-6 text-left">
+    <form action={formAction} onSubmit={onSubmit} className="space-y-6 text-left">
       <SpamGuard />
 
       {state?.message && !state.success && (

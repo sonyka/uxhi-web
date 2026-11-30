@@ -1,8 +1,8 @@
 "use client";
 import { SpamGuard } from "./SpamGuard";
-import { keepAnswers } from "@/lib/keepAnswers";
+import { useFormSubmit } from "@/lib/useFormSubmit";
 
-import { Suspense, useActionState, type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitInquiry, type InquiryState } from "@/lib/actions/inquiry";
 import { FormAlert, FieldError, FormSuccess } from "@/components/ui/FormFeedback";
@@ -26,10 +26,7 @@ function InquiryFormInner({ intro }: { intro?: ReactNode }) {
   const searchParams = useSearchParams();
   const preselectedInterest = searchParams.get("interest");
   const prefillMessage = searchParams.get("message");
-  const [state, formAction, isPending] = useActionState<InquiryState, FormData>(
-    submitInquiry,
-    null,
-  );
+  const { state, formAction, onSubmit, isPending } = useFormSubmit<InquiryState>(submitInquiry);
 
   if (state?.success) {
     // pt-16 with the section's py-20 clears FormSuccess's 144px scroll
@@ -44,7 +41,7 @@ function InquiryFormInner({ intro }: { intro?: ReactNode }) {
   return (
     <>
       {intro}
-      <form action={formAction} onSubmit={keepAnswers(formAction)} className="space-y-5 text-left max-w-[600px] mx-auto">
+      <form action={formAction} onSubmit={onSubmit} className="space-y-5 text-left max-w-[600px] mx-auto">
         <SpamGuard />
 
         {state?.message && !state.success && (
