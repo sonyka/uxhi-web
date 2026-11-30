@@ -31,6 +31,12 @@
  * a real browser's stale action cannot produce: measured, it gets a clean
  * 404 and no invariant.
  *
+ * A fourth, in Nov 2026: a POST declaring a multipart body that isn't one,
+ * to a made-up path (/RSC/r97q3gnqfnpcvv9.txt). Next treats any multipart
+ * POST as a possible no-JavaScript form submission and fails to parse it:
+ * "Failed to parse body as FormData". A browser builds that body itself and
+ * cannot get it wrong, so a body that won't parse was written by a tool.
+ *
  * Nothing real is hidden by skipping them. A visitor whose page predates a
  * deploy can meet "Failed to find Server Action" too, but their form then
  * fails in the browser, and the error boundary reports that on its own.
@@ -43,6 +49,9 @@ type RequestInfo = {
 
 function isRejectedRequest(err: Error, request: RequestInfo): boolean {
   if (err.message.startsWith("Failed to find Server Action")) return true;
+  if (err.message.startsWith("Failed to parse body as FormData") && request.method === "POST") {
+    return true;
+  }
   const headers = request.headers ?? {};
   if (
     err.message.includes("Expected RSC response, got text/plain") &&
