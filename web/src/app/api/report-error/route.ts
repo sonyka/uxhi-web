@@ -12,6 +12,17 @@ import { reportError } from "@/lib/errorReport";
  */
 const MAX_BODY_BYTES = 8_000;
 
+/**
+ * Crawlers and headless renderers that run the page's JavaScript.
+ *
+ * They are the likeliest source of the ChunkLoadErrors that still alerted
+ * after Nov 2026's reload fix: a renderer that aborts or rations subresource
+ * requests fails the same chunk on the retry too, so it reaches the error
+ * screen where a person on a flaky connection would have recovered. Nobody saw
+ * that screen, and Search Console is where a crawler's trouble shows up.
+ */
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|bingpreview|phantomjs|puppeteer|playwright/i;
+
 export async function POST(request: NextRequest) {
   const noContent = new NextResponse(null, { status: 204 });
 
@@ -20,6 +31,9 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
   if (origin && host && !origin.endsWith(host)) return noContent;
+
+  const userAgent = request.headers.get("user-agent") ?? "";
+  if (BOT_UA.test(userAgent)) return noContent;
 
   let raw: string;
   try {
@@ -46,6 +60,7 @@ export async function POST(request: NextRequest) {
     stack: str(body.stack),
     path: str(body.path),
     digest: str(body.digest),
+    userAgent: userAgent || undefined,
   });
 
   return noContent;

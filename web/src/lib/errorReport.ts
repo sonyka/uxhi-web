@@ -25,6 +25,11 @@ interface ReportInput {
   path?: string;
   /** Next's digest, which is the only handle a production client error has. */
   digest?: string;
+  /**
+   * The reporting browser, for browser errors. Without it an alert cannot say
+   * whether a person or a renderer hit the fault, or on what device.
+   */
+  userAgent?: string;
 }
 
 /**
@@ -67,7 +72,7 @@ function clamp(value: string, max: number): string {
 }
 
 export async function reportError(input: ReportInput): Promise<void> {
-  const { source, message, stack, path, digest } = input;
+  const { source, message, stack, path, digest, userAgent } = input;
 
   // The first line of the stack is where it happened; the message alone would
   // group every "Cannot read properties of null" on the site into one.
@@ -80,6 +85,12 @@ export async function reportError(input: ReportInput): Promise<void> {
     "```" + clamp(message, 500) + "```",
   ];
   if (digest) lines.push(`Digest \`${clamp(digest, 60)}\``);
+  // reloadOnChunkError reports only after its one reload has failed too (or when
+  // sessionStorage is blocked), so a chunk alert is not a first failure.
+  if (/ChunkLoadError|Failed to load chunk/.test(message)) {
+    lines.push("_Arrives only after the automatic reload also failed._");
+  }
+  if (userAgent) lines.push(`UA \`${clamp(userAgent, 300)}\``);
   if (stack) lines.push("```" + clamp(stack, 1200) + "```");
 
   await sendSlackAlert([
